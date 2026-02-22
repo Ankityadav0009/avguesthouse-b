@@ -1,0 +1,41 @@
+<app-page-header title="Check-out" subtitle="Process guest check-out and release rooms"></app-page-header>
+
+<div class="card table-card">
+  <div class="table-wrap" *ngIf="bookings.length; else empty">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking #</th>
+          <th>Guest</th>
+          <th>Phone</th>
+          <th>Room</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Total</th>
+          <th>Paid</th>
+          <th>Balance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of bookings">
+          <td>{{ b.bookingNumber }}</td>
+          <td>{{ b.guestName }}</td>
+          <td>{{ b.guestPhone }}</td>
+          <td>{{ getRoomInfo(b) }}</td>
+          <td>{{ bookingService.formatCheckIn(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>{{ bookingService.formatCheckOut(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>&#8377;{{ b.totalAmount | number }}</td>
+          <td>&#8377;{{ b.advancePaid | number }}</td>
+          <td [class.balance-due]="getBalance(b) > 0">&#8377;{{ getBalance(b) | number }}</td>
+          <td>
+            <button type="button" class="btn-checkout" (click)="checkOut(b)" [disabled]="loading">Check-out</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #empty>
+    <p class="empty-msg">No guests currently checked in.</p>
+  </ng-template>
+</div>

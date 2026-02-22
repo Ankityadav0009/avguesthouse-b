@@ -1,0 +1,10 @@
+@import '../masters-shared';
+
+:host {
+  @include master-card-styles;
+}
+
+.badge-role {
+  background: #e9d8fd;
+  color: #553c9a;
+}

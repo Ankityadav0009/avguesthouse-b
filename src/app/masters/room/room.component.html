@@ -1,0 +1,94 @@
+<app-page-header title="Room Master" subtitle="Manage rooms - add floors and room types first"></app-page-header>
+
+<div class="card form-card">
+  <h3>{{ editingId ? 'Edit' : 'Add' }} Room</h3>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Room Number</label>
+        <input type="text" formControlName="roomNumber" placeholder="e.g. 101" />
+        <span class="error" *ngIf="form.get('roomNumber')?.invalid && form.get('roomNumber')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Room Type</label>
+        <select formControlName="roomTypeId">
+          <option [ngValue]="null">Select type</option>
+          <option *ngFor="let rt of roomTypes" [ngValue]="rt.id">{{ rt.name }} (&#8377;{{ rt.basePrice | number }})</option>
+        </select>
+        <span class="error" *ngIf="form.get('roomTypeId')?.invalid && form.get('roomTypeId')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Floor</label>
+        <select formControlName="floorId">
+          <option [ngValue]="null">Select floor</option>
+          <option *ngFor="let f of floors" [ngValue]="f.id">{{ f.floorName }} ({{ f.floorNumber }})</option>
+        </select>
+        <span class="error" *ngIf="form.get('floorId')?.invalid && form.get('floorId')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select formControlName="status">
+          <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Custom Price (&#8377;) <span class="hint">Optional</span></label>
+        <input type="number" formControlName="customPrice" placeholder="Override room type price" min="0" />
+      </div>
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive" />
+          Active
+        </label>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>Notes</label>
+        <input type="text" formControlName="notes" placeholder="Optional notes" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ editingId ? 'Update' : 'Add' }}</button>
+      <button type="button" class="btn-secondary" (click)="onCancel()" *ngIf="editingId">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="card table-card">
+  <h3>Room List</h3>
+  <div class="table-wrap" *ngIf="rooms.length; else emptyRoom">
+    <table>
+      <thead>
+        <tr>
+          <th>Room #</th>
+          <th>Type</th>
+          <th>Floor</th>
+          <th>Status</th>
+          <th>Price</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rooms">
+          <td>{{ r.roomNumber }}</td>
+          <td>{{ getRoomTypeName(r.roomTypeId) }}</td>
+          <td>{{ getFloorName(r.floorId) }}</td>
+          <td><span class="badge" [ngClass]="getStatusClass(r.status)">{{ r.status | titlecase }}</span></td>
+          <td>
+            {{ r.customPrice ? (r.customPrice | number) + ' (custom)' : (getRoomTypeBasePrice(r.roomTypeId) | number) }}
+          </td>
+          <td><span class="badge" [class.badge-inactive]="!r.isActive">{{ r.isActive ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            <button type="button" class="btn-sm btn-edit" (click)="onEdit(r)">Edit</button>
+            <button type="button" class="btn-sm btn-delete" (click)="onDelete(r.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #emptyRoom>
+    <p class="empty-msg">No rooms added yet. Add Floor and Room Type first.</p>
+  </ng-template>
+</div>

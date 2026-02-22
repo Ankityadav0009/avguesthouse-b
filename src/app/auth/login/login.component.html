@@ -1,0 +1,117 @@
+<div class="login-container">
+  <div class="login-left">
+    <img src="assets/1.webp" alt="Hotel" class="side-image" />
+  </div>
+  <div class="login-center">
+  <div class="login-card">
+    <!-- Header -->
+    <div class="login-header">
+      <div class="hotel-logo">
+        <span class="logo-icon">🏨</span>
+      </div>
+      <h1 class="hotel-title">AV Guest House</h1>
+      <p class="subtitle">Hotel Management System</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-alert">
+      <span class="error-icon">⚠️</span>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            type="email"
+            id="email"
+            class="form-input"
+            placeholder="Enter your email"
+            formControlName="email"
+            [class.is-invalid]="email?.invalid && email?.touched"
+          />
+        </div>
+        <span *ngIf="email?.invalid && email?.touched" class="error-text">
+          <span *ngIf="email?.errors?.['required']">Email is required</span>
+          <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+        </span>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            class="form-input"
+            placeholder="Enter your password"
+            formControlName="password"
+            [class.is-invalid]="password?.invalid && password?.touched"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [title]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+        <span *ngIf="password?.invalid && password?.touched" class="error-text">
+          <span *ngIf="password?.errors?.['required']">Password is required</span>
+          <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
+        </span>
+      </div>
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label for="role" class="form-label">Login as</label>
+        <select id="role" class="form-input" formControlName="role">
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+      </div>
+
+      <!-- Remember Me & Forgot Password -->
+      <div class="form-footer">
+        <label class="remember-me">
+          <input type="checkbox" />
+          <span>Remember me</span>
+        </label>
+        <a href="#" class="forgot-password">Forgot Password?</a>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="loginForm.invalid || loading"
+      >
+        <span *ngIf="!loading" class="btn-text">Sign In</span>
+        <span *ngIf="loading" class="btn-loading">
+          <span class="spinner"></span> Signing in...
+        </span>
+      </button>
+    </form>
+
+    <!-- Demo Credentials -->
+    <!-- <div class="demo-section">
+      <p class="demo-title">Demo Credentials:</p>
+      <p class="demo-text">📧 admin&#64;avguest.com | 🔑 password123</p>
+      <p class="demo-text">📧 demo&#64;hotel.com | 🔑 Hotel&#64;123</p>
+    </div> -->
+  </div>
+  <!-- Footer -->
+  <div class="login-footer">
+    <p>&copy; 2024 AV Guest House. All rights reserved.</p>
+  </div>
+  </div>
+  <div class="login-right">
+    <img src="assets/2.webp" alt="Hotel" class="side-image" />
+  </div>
+</div>

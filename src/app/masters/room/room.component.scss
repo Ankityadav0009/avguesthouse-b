@@ -1,0 +1,10 @@
+@import '../masters-shared';
+
+:host {
+  @include master-card-styles;
+}
+
+.hint {
+  font-weight: normal;
+  color: #a0aec0;
+}

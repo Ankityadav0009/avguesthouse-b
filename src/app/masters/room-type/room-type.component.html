@@ -1,0 +1,87 @@
+<app-page-header title="Room Type Master" subtitle="Manage room categories (Single, Double, Suite, etc.)"></app-page-header>
+
+<div class="card form-card">
+  <h3>{{ editingId ? 'Edit' : 'Add' }} Room Type</h3>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group flex-2">
+        <label>Name</label>
+        <input type="text" formControlName="name" placeholder="e.g. Deluxe Double" />
+        <span class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Code</label>
+        <input type="text" formControlName="code" placeholder="e.g. DBL" maxlength="10" />
+        <span class="error" *ngIf="form.get('code')?.invalid && form.get('code')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Base Price (&#8377;/night)</label>
+        <input type="number" formControlName="basePrice" placeholder="0" min="0" />
+        <span class="error" *ngIf="form.get('basePrice')?.invalid && form.get('basePrice')?.touched">Required</span>
+      </div>
+      <div class="form-group">
+        <label>Max Occupancy</label>
+        <input type="number" formControlName="maxOccupancy" min="1" max="20" />
+        <span class="error" *ngIf="form.get('maxOccupancy')?.invalid && form.get('maxOccupancy')?.touched">Required (1-20)</span>
+      </div>
+      <div class="form-group">
+        <label>Bed Type</label>
+        <select formControlName="bedType">
+          <option *ngFor="let b of bedTypes" [value]="b">{{ b }}</option>
+        </select>
+      </div>
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive" />
+          Active
+        </label>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>Description</label>
+        <input type="text" formControlName="description" placeholder="Optional amenities or description" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ editingId ? 'Update' : 'Add' }}</button>
+      <button type="button" class="btn-secondary" (click)="onCancel()" *ngIf="editingId">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="card table-card">
+  <h3>Room Type List</h3>
+  <div class="table-wrap" *ngIf="roomTypes.length; else emptyRoomType">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Base Price</th>
+          <th>Max Occ.</th>
+          <th>Bed Type</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rt of roomTypes">
+          <td>{{ rt.code }}</td>
+          <td>{{ rt.name }}</td>
+          <td>&#8377;{{ rt.basePrice | number }}</td>
+          <td>{{ rt.maxOccupancy }}</td>
+          <td>{{ rt.bedType }}</td>
+          <td><span class="badge" [class.badge-inactive]="!rt.isActive">{{ rt.isActive ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            <button type="button" class="btn-sm btn-edit" (click)="onEdit(rt)">Edit</button>
+            <button type="button" class="btn-sm btn-delete" (click)="onDelete(rt.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #emptyRoomType>
+    <p class="empty-msg">No room types added yet. Add Floor and Room Type before adding rooms.</p>
+  </ng-template>
+</div>

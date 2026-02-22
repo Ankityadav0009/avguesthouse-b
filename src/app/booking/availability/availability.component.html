@@ -1,0 +1,19 @@
+<app-page-header title="Room Availability" subtitle="View room status by date"></app-page-header>
+
+<div class="card">
+  <div class="date-filter">
+    <label>Select Date</label>
+    <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()" />
+  </div>
+  <div class="rooms-grid" *ngIf="rooms.length; else empty">
+    <div *ngFor="let r of rooms" class="room-card" [class.available]="r.is_available" [class.occupied]="!r.is_available">
+      <span class="room-number">{{ r.room_number }}</span>
+      <span class="room-type">{{ r.room_type?.name || '-' }}</span>
+      <span class="room-floor">{{ r.floor?.floor_name || '-' }}</span>
+      <span class="status-badge" [class.avail]="r.is_available">{{ r.is_available ? 'Available' : 'Occupied' }}</span>
+    </div>
+  </div>
+  <ng-template #empty>
+    <p class="empty-msg">No rooms found.</p>
+  </ng-template>
+</div>

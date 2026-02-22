@@ -1,0 +1,30 @@
+@import '../../masters/masters-shared';
+
+:host {
+  @include master-card-styles;
+}
+
+.balance-due {
+  color: #c53030;
+  font-weight: 600;
+}
+
+.btn-checkout {
+  padding: 8px 16px;
+  background: #dd6b20;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #c05621;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

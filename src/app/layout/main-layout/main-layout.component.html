@@ -1,0 +1,48 @@
+<div class="layout" [class.sidebar-collapsed]="sidebarCollapsed">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">AV</span>
+      <span class="brand" *ngIf="!sidebarCollapsed">Guest House</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a *ngFor="let item of visibleNavItems"
+         [routerLink]="item.route"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}"
+         class="nav-item">
+        <span class="material-symbols-outlined">{{ item.icon }}</span>
+        <span class="nav-label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer" *ngIf="!sidebarCollapsed">
+      <span class="user-role">{{ userRole }}</span>
+    </div>
+  </aside>
+  <div class="main-area">
+    <div class="overdue-alert" *ngIf="overdueCheckouts.length">
+      <div class="overdue-content">
+        <span class="overdue-icon material-symbols-outlined">schedule</span>
+        <span class="overdue-text">
+          <strong>Checkout time (11:00 AM) passed</strong> — {{ overdueCheckouts.length }} guest(s) pending checkout:
+          {{ overdueNames }} (Rooms: {{ overdueRoomNumbers }})
+        </span>
+        <a routerLink="/booking/check-out" class="overdue-link">Process Check-out →</a>
+      </div>
+    </div>
+    <header class="header">
+      <button class="menu-btn" (click)="toggleSidebar()" type="button">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="header-right">
+        <span class="user-name">{{ userName }}</span>
+        <button class="logout-btn" (click)="onLogout()" type="button">
+          <span class="material-symbols-outlined">logout</span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

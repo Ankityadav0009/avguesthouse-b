@@ -1,0 +1,67 @@
+<app-page-header title="Floor Master" subtitle="Manage hotel floors"></app-page-header>
+
+<div class="card form-card">
+  <h3>{{ editingId ? 'Edit' : 'Add' }} Floor</h3>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Floor Number</label>
+        <input type="number" formControlName="floorNumber" placeholder="e.g. 1" min="0" />
+        <span class="error" *ngIf="form.get('floorNumber')?.invalid && form.get('floorNumber')?.touched">Required</span>
+      </div>
+      <div class="form-group flex-2">
+        <label>Floor Name</label>
+        <input type="text" formControlName="floorName" placeholder="e.g. Ground Floor" />
+        <span class="error" *ngIf="form.get('floorName')?.invalid && form.get('floorName')?.touched">Required</span>
+      </div>
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive" />
+          Active
+        </label>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>Description</label>
+        <input type="text" formControlName="description" placeholder="Optional description" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ editingId ? 'Update' : 'Add' }}</button>
+      <button type="button" class="btn-secondary" (click)="onCancel()" *ngIf="editingId">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="card table-card">
+  <h3>Floor List</h3>
+  <div class="table-wrap" *ngIf="floors.length; else emptyFloor">
+    <table>
+      <thead>
+        <tr>
+          <th>Floor #</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of floors">
+          <td>{{ f.floorNumber }}</td>
+          <td>{{ f.floorName }}</td>
+          <td>{{ f.description || '-' }}</td>
+          <td><span class="badge" [class.badge-inactive]="!f.isActive">{{ f.isActive ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            <button type="button" class="btn-sm btn-edit" (click)="onEdit(f)">Edit</button>
+            <button type="button" class="btn-sm btn-delete" (click)="onDelete(f.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #emptyFloor>
+    <p class="empty-msg">No floors added yet.</p>
+  </ng-template>
+</div>

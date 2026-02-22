@@ -1,0 +1,89 @@
+<app-page-header title="Booking History" subtitle="View all bookings"></app-page-header>
+
+<div class="card">
+  <div class="filter-bar">
+    <label>Filter by Status</label>
+    <select [(ngModel)]="filterStatus" (ngModelChange)="onFilterChange()">
+      <option value="">All</option>
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="checked_in">Checked In</option>
+      <option value="checked_out">Checked Out</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+  <div class="table-wrap" *ngIf="bookings.length; else empty">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking #</th>
+          <th>Booking Date</th>
+          <th>Guest</th>
+          <th>Phone</th>
+          <th>Room</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>View ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of bookings">
+          <td>{{ b.bookingNumber }}</td>
+          <td>{{ b.createdAt | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>{{ b.guestName }}</td>
+          <td>{{ b.guestPhone }}</td>
+          <td>{{ getRoomInfo(b) }}</td>
+          <td>{{ bookingService.formatCheckIn(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>{{ bookingService.formatCheckOut(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>&#8377;{{ b.totalAmount | number }}</td>
+          <td><span class="badge" [ngClass]="getStatusClass(b.status)">{{ b.status | titlecase }}</span></td>
+          <td>
+            <button type="button" class="btn-view" (click)="openIdModal(b)" [title]="'View ID proof'"
+              [disabled]="!b.idProofPaths?.length">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #empty>
+    <p class="empty-msg">No bookings found.</p>
+  </ng-template>
+</div>
+
+<!-- ID Proof Modal - Full Screen -->
+<div class="modal-overlay" *ngIf="showIdModal" (click)="closeIdModal()">
+  <div class="modal-content fullscreen" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>ID Proof - {{ selectedBooking?.guestName }} ({{ currentImageIndex + 1 }}/{{ idProofCount }})</h3>
+      <button type="button" class="btn-close" (click)="closeIdModal()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="idProofCount; else noId" class="viewer">
+        <button type="button" class="nav-arrow prev" (click)="prevImage()" [disabled]="currentImageIndex === 0">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <div class="image-container">
+          <img *ngIf="currentPath && isImage(currentPath)" [src]="getImageUrl(currentPath)" alt="ID proof"
+            (error)="onImageError($event)" />
+          <a *ngIf="currentPath && !isImage(currentPath)" [href]="getImageUrl(currentPath)" target="_blank"
+            class="pdf-link-big">
+            <span class="material-symbols-outlined">picture_as_pdf</span> View PDF
+          </a>
+        </div>
+        <button type="button" class="nav-arrow next" (click)="nextImage()"
+          [disabled]="currentImageIndex >= idProofCount - 1">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+      <ng-template #noId>
+        <p class="no-id-msg">No ID proof uploaded.</p>
+      </ng-template>
+    </div>
+  </div>
+</div>

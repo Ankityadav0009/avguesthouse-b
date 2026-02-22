@@ -1,0 +1,176 @@
+<div class="booking-page">
+  <header class="booking-header">
+    <div class="header-content">
+      <span class="header-icon material-symbols-outlined">edit_calendar</span>
+      <div>
+        <h1>New Booking</h1>
+        <p>Create a room reservation in minutes</p>
+      </div>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="booking-form">
+    <!-- Guest Details -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon material-symbols-outlined">person</span>
+        <h2>Guest Details</h2>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Guest Name *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">badge</span>
+            <input type="text" formControlName="guestName" placeholder="Full name as per ID" />
+          </div>
+          <span class="field-error" *ngIf="form.get('guestName')?.invalid && form.get('guestName')?.touched">Required</span>
+        </div>
+        <div class="field">
+          <label>Phone *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">phone</span>
+            <input type="tel" formControlName="guestPhone" placeholder="10-15 digits" />
+          </div>
+          <span class="field-error" *ngIf="form.get('guestPhone')?.invalid && form.get('guestPhone')?.touched">Valid phone required</span>
+        </div>
+        <div class="field full">
+          <label>Email</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">mail</span>
+            <input type="email" formControlName="guestEmail" placeholder="Optional" />
+          </div>
+        </div>
+        <div class="field full">
+          <label>Address</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">location_on</span>
+            <input type="text" formControlName="guestAddress" placeholder="Full address" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ID Proof -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon material-symbols-outlined">verified_user</span>
+        <h2>ID Proof</h2>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Upload ID Proof *</label>
+          <div class="upload-zone" (click)="idInput.click()" [class.has-files]="idProofFiles.length">
+            <input type="file" #idInput accept="image/*,.pdf" multiple (change)="onIdProofChange($event)" />
+            <span class="upload-icon material-symbols-outlined">cloud_upload</span>
+            <span class="upload-text">{{ idProofFiles.length ? idProofFiles.length + ' file(s) selected' : 'Drop files or click to browse' }}</span>
+            <span class="upload-hint">JPG, PNG, PDF — Multiple files allowed</span>
+          </div>
+          <div class="file-chips" *ngIf="idProofFiles.length">
+            <div class="file-chip" *ngFor="let f of idProofFiles; let i = index">
+              <span class="chip-name">{{ f.name }}</span>
+              <button type="button" class="chip-remove" (click)="removeIdProof(i)">×</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>ID Type</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">credit_card</span>
+            <select formControlName="idType">
+              <option value="">Select</option>
+              <option *ngFor="let t of idTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>ID Number</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">tag</span>
+            <input type="text" formControlName="idNumber" placeholder="ID number" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking Details -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon material-symbols-outlined">event_available</span>
+        <h2>Booking Details</h2>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Room *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">door_front</span>
+            <select formControlName="roomId">
+              <option [ngValue]="null">Select room</option>
+              <option *ngFor="let r of rooms" [ngValue]="r.id" [disabled]="r.status !== 'available'">{{ getRoomDisplay(r) }}</option>
+            </select>
+          </div>
+          <span class="field-error" *ngIf="form.get('roomId')?.invalid && form.get('roomId')?.touched">Required</span>
+        </div>
+        <div class="field">
+          <label>Check-in Date & Time *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">event</span>
+            <input type="datetime-local" formControlName="checkInDateTime" />
+          </div>
+          <span class="field-error" *ngIf="form.get('checkInDateTime')?.invalid && form.get('checkInDateTime')?.touched">Required</span>
+        </div>
+        <div class="field">
+          <label>Check-out Date & Time *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">event_busy</span>
+            <input type="datetime-local" formControlName="checkOutDateTime" />
+          </div>
+          <span class="field-error" *ngIf="form.get('checkOutDateTime')?.invalid && form.get('checkOutDateTime')?.touched">Required</span>
+        </div>
+        <div class="field">
+          <label>Adults</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">group</span>
+            <input type="number" formControlName="adults" min="1" max="20" placeholder="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Children</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">child_care</span>
+            <input type="number" formControlName="children" min="0" max="10" placeholder="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Room Rate (₹/night) *</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">payments</span>
+            <input type="number" formControlName="roomRate" min="0" placeholder="Per night" />
+          </div>
+          <span class="field-error" *ngIf="form.get('roomRate')?.invalid && form.get('roomRate')?.touched">Required</span>
+        </div>
+        <div class="field">
+          <label>Advance Paid (₹)</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">account_balance_wallet</span>
+            <input type="number" formControlName="advancePaid" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="field full">
+          <label>Notes</label>
+          <div class="input-wrap">
+            <span class="input-icon material-symbols-outlined">notes</span>
+            <input type="text" formControlName="notes" placeholder="Special requests, dietary needs, etc." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="form-footer">
+      <button type="submit" class="btn-submit" [disabled]="form.invalid || loading">
+        <span class="btn-icon material-symbols-outlined">check_circle</span>
+        {{ loading ? 'Creating...' : 'Create Booking' }}
+      </button>
+      <a routerLink="/booking/history" class="btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>

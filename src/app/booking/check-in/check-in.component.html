@@ -1,0 +1,37 @@
+<app-page-header title="Check-in" subtitle="Process guest check-in for confirmed bookings"></app-page-header>
+
+<div class="card table-card">
+  <div class="table-wrap" *ngIf="bookings.length; else empty">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking #</th>
+          <th>Guest</th>
+          <th>Phone</th>
+          <th>Room</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Amount</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of bookings">
+          <td>{{ b.bookingNumber }}</td>
+          <td>{{ b.guestName }}</td>
+          <td>{{ b.guestPhone }}</td>
+          <td>{{ getRoomInfo(b) }}</td>
+          <td>{{ bookingService.formatCheckIn(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>{{ bookingService.formatCheckOut(b) | date:'dd-MM-yyyy h:mm a' }}</td>
+          <td>&#8377;{{ b.totalAmount | number }}</td>
+          <td>
+            <button type="button" class="btn-checkin" (click)="checkIn(b)" [disabled]="loading">Check-in</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #empty>
+    <p class="empty-msg">No confirmed bookings pending check-in.</p>
+  </ng-template>
+</div>

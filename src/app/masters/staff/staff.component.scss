@@ -1,0 +1,5 @@
+@import '../masters-shared';
+
+:host {
+  @include master-card-styles;
+}

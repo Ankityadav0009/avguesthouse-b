@@ -1,0 +1,74 @@
+<div class="dashboard">
+  <!-- Hero / Welcome Section -->
+  <div class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-greeting">{{ greeting }}{{ auth.userName ? ', ' + auth.userName : '' }}</p>
+      <h1 class="hero-title">Dashboard</h1>
+      <p class="hero-subtitle">Here's your hotel overview at a glance</p>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid" [class.loading]="loading">
+    <div class="stat-card" *ngFor="let card of statCards; let i = index" [style.animation-delay]="(i * 0.08) + 's'">
+      <div class="stat-card-inner">
+        <div class="stat-icon" [class]="card.type">
+          <span class="material-symbols-outlined">{{ card.icon }}</span>
+          <div class="stat-icon-glow"></div>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ loading ? '—' : card.value }}</span>
+          <span class="stat-label">{{ card.label }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue Section (Admin/Manager) -->
+  <div class="revenue-section" *ngIf="canShowRevenue">
+    <div class="revenue-card today">
+      <div class="revenue-shine"></div>
+      <div class="revenue-content">
+        <div class="revenue-icon">
+          <span class="material-symbols-outlined">today</span>
+        </div>
+        <div class="revenue-text">
+          <h3>Today's Revenue</h3>
+          <p class="revenue-amount">&#8377;{{ loading ? '...' : (stats.todayRevenue | number) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="revenue-card monthly">
+      <div class="revenue-shine"></div>
+      <div class="revenue-content">
+        <div class="revenue-icon">
+          <span class="material-symbols-outlined">calendar_month</span>
+        </div>
+        <div class="revenue-text">
+          <h3>Monthly Revenue</h3>
+          <p class="revenue-amount">&#8377;{{ loading ? '...' : (stats.monthlyRevenue | number) }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <section class="quick-actions-section">
+    <h2 class="section-title">
+      <span class="section-icon material-symbols-outlined">bolt</span>
+      Quick Actions
+    </h2>
+    <div class="actions-grid">
+      <a *ngFor="let action of quickActions; let i = index" 
+         [routerLink]="action.route" 
+         class="action-card"
+         [style.animation-delay]="(i * 0.05) + 's'">
+        <div class="action-icon-wrap">
+          <span class="material-symbols-outlined">{{ action.icon }}</span>
+        </div>
+        <span class="action-label">{{ action.label }}</span>
+      </a>
+    </div>
+  </section>
+</div>

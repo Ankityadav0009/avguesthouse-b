@@ -1,0 +1,66 @@
+<app-page-header title="User Master" subtitle="Create and manage login users (admin, receptionist, manager)"></app-page-header>
+
+<div class="card form-card">
+  <h3>{{ editingId ? 'Edit' : 'Add' }} User</h3>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group flex-2">
+        <label>Name</label>
+        <input type="text" formControlName="name" placeholder="Full name" />
+        <span class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Required</span>
+      </div>
+      <div class="form-group flex-2">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="user@hotel.com" />
+        <span class="error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          {{ form.get('email')?.errors?.['email'] ? 'Invalid email' : 'Required' }}
+        </span>
+      </div>
+      <div class="form-group">
+        <label>Password {{ editingId ? '(leave blank to keep)' : '*' }}</label>
+        <input type="password" formControlName="password" placeholder="Min 6 characters" autocomplete="new-password" />
+        <span class="error" *ngIf="editingId === null && form.get('password')?.invalid && form.get('password')?.touched">Required (min 6 chars)</span>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select formControlName="role">
+          <option *ngFor="let r of roles" [value]="r">{{ r | titlecase }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || (editingId === null && !form.get('password')?.value)">{{ editingId ? 'Update' : 'Add' }}</button>
+      <button type="button" class="btn-secondary" (click)="onCancel()" *ngIf="editingId">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="card table-card">
+  <h3>User List</h3>
+  <div class="table-wrap" *ngIf="users.length; else emptyUser">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users">
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge" [class.badge-role]="true">{{ u.role | titlecase }}</span></td>
+          <td>
+            <button type="button" class="btn-sm btn-edit" (click)="onEdit(u)">Edit</button>
+            <button type="button" class="btn-sm btn-delete" (click)="onDelete(u.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #emptyUser>
+    <p class="empty-msg">No users yet.</p>
+  </ng-template>
+</div>
